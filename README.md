@@ -1,293 +1,87 @@
-# CropWise – AI Powered Smart Farming Intelligence
+# CropWise — farm advice for today
 
-<div align="center">
+A free, offline-first farm advisor for small and marginal farmers in India, in 9 languages.
+Instead of raw weather numbers and price tables, CropWise tells a farmer **what to do today** on
+their own field — and why.
 
-## GEN AI COPILOT FOR FARMERS
+**Live:** https://cropwise-xi.vercel.app
 
-Offline-first intelligent farming assistant designed to empower farmers with AI-driven crop intelligence, disease detection, climate insights, and government scheme navigation.
+## What it does
 
-</div>
+| Screen | What the farmer gets |
+|---|---|
+| **Today** | A ranked action list for their farm: spray window (wind 3–15 km/h, no rain for 6 h, < 32 °C), irrigation need per crop from FAO-56 water balance (ET₀ × Kc vs rain and soil moisture), frost / heat-stress / heavy-rain / wind alerts, weather-driven pest & disease risk, crop-insurance deadline countdown, tasks due this week. One tap reads it all aloud. |
+| **Crop doctor** | Photo diagnosis (AI vision, top-3 with confidence, IPM treatment, banned-pesticide filter) **and** an offline symptom checker over a 30-problem knowledge base for 15 crops — prevention → organic → chemical with label doses. |
+| **Mandi** | Live Agmarknet prices for their state, ranked by **money in hand** after transport (₹/q/km) and commission, with distance, MSP comparison and a price trend. |
+| **Ask** | Voice-first assistant in their language that already knows their location, crops, crop stage, soil and forecast. Safety rules: neutral advice, generic molecules only, never banned pesticides, escalate to Kisan Call Centre. |
+| **My crops** | Stage timeline and a dated day-by-day plan (irrigation at critical stages, fertilizer splits, scouting, harvest) with tick-off. |
+| **Weather** | 48-hour spray-window strip, hourly and 7-day forecast, soil-moisture gauge, ET₀. |
+| **Calculators** | Fertilizer bags (urea / DAP or SSP / MOP) from Soil Health Card values with split dates and cost; profit per acre with break-even vs MSP; KCC interest. |
+| **What to sow next** | Crops ranked for their soil, pH, water source, rotation and profit. |
+| **Schemes** | Eligibility check for PM-KISAN, PMFBY, KCC, Soil Health Card, Maandhan, PM-KUSUM, PMKSY, e-NAM, AgriStack — documents, how to apply, deadlines. |
+| **Helplines & safety** | One-tap calls (KCC 1800-180-1551, PM-KISAN 155261, PMFBY 14447), banned-pesticide checker, spraying safety. |
 
----
+Works offline (installable PWA; last weather, prices, plan, calculators and symptom checker are cached).
+No account: the farm profile stays on the phone.
 
-# Overview
+Languages: English, हिन्दी, मराठी, ਪੰਜਾਬੀ, ગુજરાતી, বাংলা, தமிழ், తెలుగు, ಕನ್ನಡ.
 
-CropWise is an AI-powered smart farming platform focused on solving real-world agricultural challenges faced by farmers in rural and low-connectivity regions.
+## Data sources
 
-The platform combines:
+| Data | Source | Notes |
+|---|---|---|
+| Weather, soil moisture, ET₀ | [Open-Meteo](https://open-meteo.com) (CC BY 4.0) | Called from the phone, cached for offline |
+| Village search | Open-Meteo geocoding (GeoNames) | |
+| GPS → district/state | BigDataCloud client reverse geocoding | Browser-only free tier |
+| Mandi prices + history | [data.gov.in Agmarknet](https://data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi) (GODL-India) | data.gov.in blocks cloud IPs, so the phone calls it directly |
+| MSP | Kharif 2026-27 (CCEA 13 May 2026), Rabi RMS 2027-28 (CCEA 30 Sep 2026) | `src/lib/crops.ts` |
+| Fertilizer MRP | Urea ₹266.50/45 kg, DAP ₹1,350/50 kg | `src/lib/fertilizer.ts` |
+| Banned pesticides | CIB&RC / Gazette orders (2018, S.O. 4294(E) Oct 2023) | `src/lib/pesticides.ts` |
 
-- Generative AI
-- Climate intelligence
-- Crop recommendation systems
-- Voice-based interaction
-- Offline-first architecture
-- Real-time weather intelligence
-- Multi-agent AI workflows
+Agronomy (stages, FAO-56 Kc, critical irrigation, NPK, IPM) follows ICAR/SAU package-of-practice ranges and
+is general guidance — the app tells farmers to follow their state's package of practices and product labels.
 
-CropWise is designed specifically for regions with:
-- Poor internet connectivity
-- Local dialect requirements
-- Limited technical literacy
-- High dependency on climate-sensitive agriculture
+## AI
 
----
+- **Vercel AI Gateway** (`google/gemini-3.7-flash`) powers photo diagnosis and the best chat answers. On Vercel it
+  authenticates with OIDC automatically — no API key in the code.
+  **To switch it on:** add a payment method to the Vercel team (this unlocks the free monthly AI credit). No redeploy is needed.
+- Until then, chat runs on a free keyless model (Pollinations) **called from the farmer's phone**, so every farmer
+  has their own free quota; photo diagnosis falls back to the symptom checker.
 
-# Problem Statement
-
-Farmers face several critical challenges:
-
-- Poor or unstable internet connectivity in rural regions
-- Language barriers in existing agri-tech systems
-- Difficulty accessing government schemes and agricultural information
-- Delayed pest detection causing major crop losses
-- Climate volatility affecting traditional farming decisions
-
-CropWise aims to bridge these gaps using intelligent AI systems and offline-first infrastructure.
-
----
-
-# Core Features
-
-## The Crop Doctor
-AI-powered disease detection using crop images.
-
-### Features
-- Instant plant disease diagnosis
-- Bio-pesticide recommendations
-- Soil-health-friendly treatment suggestions
-- Multimodal AI support
-
----
-
-## PM Kisan Navigator
-Voice-powered assistant for government agricultural schemes.
-
-### Features
-- Scheme eligibility checking
-- Application guidance
-- Payment status assistance
-- Local language support
-
----
-
-## Smart Farming Planner
-Personalized farming activity planner.
-
-### Features
-- Sowing-to-harvest activity calendar
-- Real-time mandi price alerts
-- Smart reminders
-- Market-aware recommendations
-
----
-
-## Climate Counsellor
-AI-driven crop and weather intelligence.
-
-### Features
-- Climate-aware crop suggestions
-- Soil-health analysis
-- Weather pattern monitoring
-- Profitable crop prediction
-
----
-
-## Sky-to-Soil Monitoring
-Advanced weather and storm intelligence.
-
-### Features
-- Live typhoon tracking
-- Thunderstorm intensity mapping
-- Field-coordinate monitoring
-- Color-coded weather visualization
-
----
-
-# Workflow
-
-```text
-1. Farmer speaks in local dialect or uploads an image
-        ↓
-2. Speech-to-Text converts voice input into prompts
-        ↓
-3. RAG system searches agricultural databases
-        ↓
-4. LLM generates concise actionable insights
-        ↓
-5. Text-to-Speech returns response in local language
-```
-
----
-
-# Unique Innovations
-
-## Signal-Adaptive Intelligent Routing
-
-CropWise dynamically switches between:
-- Cloud RAG
-- MQTT low-bandwidth mode
-- Local-only offline inference
-
-This ensures uninterrupted usability even in poor connectivity zones.
-
----
-
-## Zero-Data SMS Fallback Bridge
-
-For regions with no internet:
-- Queries are compressed into SMS-compatible packets
-- Backend processes requests
-- AI-generated responses are returned through SMS
-
----
-
-## Village Mesh Sync (P2P)
-
-Peer-to-peer synchronization enables:
-- Weather updates
-- Scheme alerts
-- Local knowledge sharing
-
-Using:
-- Bluetooth
-- Local Wi-Fi mesh networking
-
----
-
-## Edge-First Local Intelligence
-
-Progressive Web App architecture caches:
-- Pest databases
-- Sowing schedules
-- Market trends
-- Government resources
-
-Allowing offline accessibility without data consumption.
-
----
-
-# Tech Stack
-
-## Frontend
-- React
-- TypeScript
-- Tailwind CSS
-- Progressive Web App (PWA)
-
-## Backend
-- Node.js
-- Express.js
-- REST APIs
-- Webhooks
-
-## AI & Orchestration
-- LangGraph.js
-- LangChain.js
-- Multi-Agent Workflows
-- State-Based AI Reasoning
-
-## Models
-- Llama 3.3 70B (Groq)
-- Phi-3 Mini
-- Whisper
-- Text-to-Speech Systems
-
-## Databases & Retrieval
-- Pinecone
-- ChromaDB
-- Retrieval-Augmented Generation (RAG)
-
-## Connectivity & Offline Systems
-- MQTT
-- SMS Gateway
-- P2P Mesh Sync
-- Offline Cache Engine
-
----
-
-# Architecture Highlights
-
-- Offline-first AI system
-- Real-time climate intelligence
-- Edge AI support
-- Multilingual voice interface
-- Multi-agent orchestration
-- Hybrid cloud-edge inference
-
----
-
-# Project Structure
+## Run locally
 
 ```bash
-CropWise/
-│
-├── frontend/          # React + TypeScript frontend
-├── backend/           # Node.js + Express APIs
-├── ai/                # AI orchestration and workflows
-├── rag/               # Retrieval systems and embeddings
-├── public/            # Static assets
-├── docs/              # Documentation and presentations
-└── README.md
-```
-
----
-
-# Installation
-
-## Clone Repository
-
-```bash
-git clone https://github.com/sRiSh-JaNa-tech/CropWise_SiliCoders.git
-cd CropWise_SiliCoders
-```
-
----
-
-## Install Dependencies
-
-### Frontend
-
-```bash
-cd frontend
 npm install
-```
-
-### Backend
-
-```bash
-cd backend
-npm install
-```
-
----
-
-# Run Locally
-
-## Frontend
-
-```bash
+npx vercel link          # once, to use the AI Gateway locally
+npx vercel env pull      # writes VERCEL_OIDC_TOKEN to .env.local (valid 12 h)
 npm run dev
 ```
 
-## Backend
+Optional env vars: `AI_GATEWAY_API_KEY`, `CW_TEXT_MODEL`, `CW_VISION_MODEL`, `CW_AI=free` (force free mode),
+`NEXT_PUBLIC_DATA_GOV_IN_KEY` (free personal key from data.gov.in; the published sample key is the default).
+
+Translations: UI text is written in English with `t("…")` / `L("…")`. After adding text run
+`node scripts/translate.mjs` (fills missing keys) and `python3 scripts/check-locale.py <lang>`.
+
+## Deploy
 
 ```bash
-npm start
+npx vercel deploy --prod
 ```
 
+## Tech
+
+Next.js 16 (App Router, Turbopack, Cache Components), React 19, Tailwind CSS 4, AI SDK 7, Serwist (PWA),
+TypeScript. Fonts: Hind + Baloo 2 (Devanagari/Latin) and Noto Sans for other Indic scripts.
+
+## Security notes
+
+The hackathon version had secrets committed (a Sarvam AI key, an OpenWeather key and MongoDB `root:root`
+credentials). They were removed from this fork's code **and history**, but they were public in the original
+repository, so they must be treated as leaked: **rotate the Sarvam and OpenWeather keys and change the MongoDB
+password / delete that Atlas user.** The new app has no server-side secrets at all.
+
 ---
 
-# Future Scope
-
-- Satellite-based soil analysis
-- AI-powered irrigation optimization
-- IoT sensor integration
-- Drone-based crop monitoring
-- Blockchain-based agricultural supply chains
-- Hyperlocal weather prediction
-
----
-
-# Team Silicoders
-
-Built with the vision of making AI accessible to every farmer regardless of connectivity, language, or technical literacy.
+Originally built at a hackathon by team SiliCoders; rebuilt as a production app.
