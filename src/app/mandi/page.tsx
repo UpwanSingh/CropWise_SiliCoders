@@ -3,7 +3,7 @@
 import clsx from "clsx";
 import { RefreshCw, TrendingDown, TrendingUp, Truck } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Card, Chip, Field, inputCls, Page, SectionTitle, Skeleton, Speak } from "@/components/ui";
+import { Card, Chip, Field, inputCls, Page, SectionTitle, Share, Skeleton, Speak } from "@/components/ui";
 import { CROPS, cropById, cropPrice } from "@/lib/crops";
 import { inr, useI18n } from "@/lib/i18n";
 import { mandiReport, type MandiData } from "@/lib/mandi";
@@ -115,9 +115,12 @@ export default function Mandi() {
                   <div className="text-2xl font-bold">{best.market}</div>
                   <div className="text-ink-2">{best.district}{best.km !== null ? ` · ~${best.km} km` : ""}</div>
                 </div>
-                <Speak text={t("Best place to sell {crop} today is {market}. Price {price} per quintal. After transport and commission you get about {net} per quintal.", {
-                  crop: t(crop.name), market: best.market, price: inr(best.modal), net: inr(best.net),
-                })} />
+                <div className="flex flex-col gap-1.5">
+                  <Speak label="" text={t("Best place to sell {crop} today is {market}. Price {price} per quintal. After transport and commission you get about {net} per quintal.", {
+                    crop: t(crop.name), market: best.market, price: inr(best.modal), net: inr(best.net),
+                  })} />
+                  <Share label="" text={`${t(crop.name)} — ${t("Mandi prices")} (${new Date().toLocaleDateString("en-IN")})\n${ranked.slice(0, 5).map((m, i) => `${i + 1}. ${m.market} (${m.district}): ${inr(m.modal)}/q`).join("\n")}${msp ? `\nMSP: ${inr(msp)}` : ""}`} />
+                </div>
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2">
                 <div><div className="text-xs text-ink-3">{t("Mandi price")}</div><div className="num text-xl font-bold">{inr(best.modal)}</div></div>

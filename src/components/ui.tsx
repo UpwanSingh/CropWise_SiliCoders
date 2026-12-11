@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { Volume2, VolumeX } from "lucide-react";
+import { Share2, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
 import type { Level } from "@/lib/advisories";
 import { useI18n } from "@/lib/i18n";
@@ -151,4 +151,31 @@ export function Stat({ label, value, sub, tone = "ink" }: { label: string; value
 
 export function Skeleton({ className }: { className?: string }) {
   return <div className={clsx("animate-pulse rounded-xl bg-line/60", className)} />;
+}
+
+/** Share text via the phone's share sheet (WhatsApp etc.), falling back to a WhatsApp link. */
+export function Share({ text, className, label }: { text: string; className?: string; label?: string }) {
+  const { t } = useI18n();
+  const go = async () => {
+    const msg = `${text}\n\n— CropWise: ${typeof location !== "undefined" ? location.origin : ""}`;
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({ text: msg });
+        return;
+      } catch {
+        /* user cancelled or not allowed: fall back */
+      }
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+  };
+  return (
+    <button
+      type="button"
+      onClick={go}
+      aria-label={t("Share")}
+      className={clsx("inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-[#e7f6ec] px-3 text-sm font-semibold text-[#128c4a]", className)}
+    >
+      <Share2 size={19} /> {label ?? t("Share")}
+    </button>
+  );
 }

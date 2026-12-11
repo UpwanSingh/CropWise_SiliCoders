@@ -147,10 +147,10 @@ export function diseaseAlerts(w: Weather, p: Profile): (Advice & { problem: Prob
       seen.add(pr.id);
       out.push({
         id: `dz-${pr.id}`, level: r.level === "high" ? "warn" : "info", icon: "🦠", cropId: c.id, problem: pr,
-        title: r.level === "high" ? L("High risk of {name} in {crop}") : L("Watch for {name} in {crop}"),
+        title: r.level === "high" ? L("High risk of {name}") : L("Watch for {name}"),
         vars: { name: pr.name, crop: c.name },
-        detail: L("Weather suits it for {h} of the last and next 48 hours. Check your field and prevent early."),
-        dvars: { h: r.hours }, href: `/doctor?problem=${pr.id}`,
+        detail: L("Weather has suited it for {h} hours over these 4 days. Check your {crop} field and prevent early."),
+        dvars: { h: r.hours, crop: c.name }, href: `/doctor?problem=${pr.id}`,
       });
     }
   }

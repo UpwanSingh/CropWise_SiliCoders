@@ -4,10 +4,10 @@ import clsx from "clsx";
 import { Phone } from "lucide-react";
 import { useWeather } from "@/components/Providers";
 import { weatherRisk, type Problem } from "@/lib/diseases";
-import { useI18n } from "@/lib/i18n";
-import { Card, levelStyle, Speak } from "./ui";
+import { L, useI18n } from "@/lib/i18n";
+import { Card, levelStyle, Share, Speak } from "./ui";
 
-const KIND: Record<string, string> = { fungus: "Fungus", bacteria: "Bacteria", virus: "Virus", insect: "Insect pest", nutrient: "Nutrient problem" };
+const KIND: Record<string, string> = { fungus: L("Fungus"), bacteria: L("Bacteria"), virus: L("Virus"), insect: L("Insect pest"), nutrient: L("Nutrient problem") };
 
 export function ProblemDetail({ p }: { p: Problem }) {
   const { t } = useI18n();
@@ -27,7 +27,7 @@ export function ProblemDetail({ p }: { p: Problem }) {
           <span className="rounded-full bg-soil-soft px-2.5 py-0.5 text-sm font-semibold text-soil">{t(KIND[p.kind])}</span>
           <h3 className="mt-1 text-2xl font-bold">{t(p.name)}</h3>
         </div>
-        <Speak text={speech} />
+        <div className="flex gap-1.5"><Speak label="" text={speech} /><Share label="" text={speech} /></div>
       </div>
       <p className="text-ink-2">{t(p.look)}</p>
 

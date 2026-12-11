@@ -6,23 +6,23 @@ import { useMemo } from "react";
 import { AdviceCard, useAdviceText } from "@/components/AdviceCard";
 import { useWeather } from "@/components/Providers";
 import { TaskList } from "@/components/TaskList";
-import { Card, SectionTitle, Skeleton, Speak } from "@/components/ui";
+import { Card, SectionTitle, Share, Skeleton, Speak } from "@/components/ui";
 import { dueTasks, todayAdvice } from "@/lib/advisories";
 import { cropById, stageOf } from "@/lib/crops";
-import { LANGS, useI18n } from "@/lib/i18n";
+import { L, LANGS, useI18n } from "@/lib/i18n";
 import { daysSince, useHydrated, useProfile } from "@/lib/profile";
 import { nextDeadline, SCHEMES } from "@/lib/schemes";
 import { todayIdx, wmo } from "@/lib/weather";
 
 const TILES = [
-  { href: "/doctor", icon: "📷", label: "Check sick plant" },
-  { href: "/mandi", icon: "₹", label: "Mandi prices" },
-  { href: "/ask", icon: "🎙️", label: "Ask by voice" },
-  { href: "/tools/fertilizer", icon: "🧪", label: "Fertilizer dose" },
-  { href: "/tools/profit", icon: "📊", label: "Profit per acre" },
-  { href: "/recommend", icon: "🌱", label: "What to sow next" },
-  { href: "/schemes", icon: "🏛️", label: "Schemes for me" },
-  { href: "/help", icon: "📞", label: "Helplines" },
+  { href: "/doctor", icon: "📷", label: L("Check sick plant") },
+  { href: "/mandi", icon: "₹", label: L("Mandi prices") },
+  { href: "/ask", icon: "🎙️", label: L("Ask by voice") },
+  { href: "/tools/fertilizer", icon: "🧪", label: L("Fertilizer dose") },
+  { href: "/tools/profit", icon: "📊", label: L("Profit per acre") },
+  { href: "/recommend", icon: "🌱", label: L("What to sow next") },
+  { href: "/schemes", icon: "🏛️", label: L("Schemes for me") },
+  { href: "/help", icon: "📞", label: L("Helplines") },
 ];
 
 export default function Today() {
@@ -51,7 +51,7 @@ export default function Today() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-4 lg:pb-12">
       {/* Signature: today's verdict panel */}
-      <section className="rise relative overflow-hidden rounded-3xl bg-leaf p-5 text-white">
+      <section className="relative overflow-hidden rounded-3xl bg-leaf p-5 text-white">
         <svg className="pointer-events-none absolute -right-6 -top-6 h-40 w-40 opacity-15" viewBox="0 0 100 100" aria-hidden>
           {Array.from({ length: 7 }).map((_, i) => (
             <path key={i} d={`M${20 + i * 10} 100 C ${18 + i * 10} 60, ${30 + i * 9} 40, ${24 + i * 10} 0`} stroke="#f2b705" strokeWidth="3" fill="none" />
@@ -83,6 +83,7 @@ export default function Today() {
         )}
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Speak text={summary} label={t("Listen to today's advice")} className="!bg-mustard !text-ink" />
+          <Share text={summary} className="!bg-white/15 !text-white" />
           <button
             onClick={refresh}
             disabled={!online || loading}

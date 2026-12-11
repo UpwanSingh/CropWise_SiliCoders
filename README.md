@@ -11,7 +11,7 @@ their own field — and why.
 | Screen | What the farmer gets |
 |---|---|
 | **Today** | A ranked action list for their farm: spray window (wind 3–15 km/h, no rain for 6 h, < 32 °C), irrigation need per crop from FAO-56 water balance (ET₀ × Kc vs rain and soil moisture), frost / heat-stress / heavy-rain / wind alerts, weather-driven pest & disease risk, crop-insurance deadline countdown, tasks due this week. One tap reads it all aloud. |
-| **Crop doctor** | Photo diagnosis (AI vision, top-3 with confidence, IPM treatment, banned-pesticide filter) **and** an offline symptom checker over a 30-problem knowledge base for 15 crops — prevention → organic → chemical with label doses. |
+| **Crop doctor** | Photo diagnosis (AI vision, top-3 with confidence, IPM treatment, banned-pesticide filter) **and** an offline symptom checker over a 32-problem knowledge base for 15 crops — prevention → organic → chemical with label doses. |
 | **Mandi** | Live Agmarknet prices for their state, ranked by **money in hand** after transport (₹/q/km) and commission, with distance, MSP comparison and a price trend. |
 | **Ask** | Voice-first assistant in their language that already knows their location, crops, crop stage, soil and forecast. Safety rules: neutral advice, generic molecules only, never banned pesticides, escalate to Kisan Call Centre. |
 | **My crops** | Stage timeline and a dated day-by-day plan (irrigation at critical stages, fertilizer splits, scouting, harvest) with tick-off. |

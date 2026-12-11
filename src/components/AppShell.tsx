@@ -8,24 +8,24 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LANGS, useI18n } from "@/lib/i18n";
+import { L, LANGS, useI18n } from "@/lib/i18n";
 import { useHydrated, useProfile } from "@/lib/profile";
 import { useWeather } from "./Providers";
 
 const NAV = [
-  { href: "/", label: "Today", Icon: House },
-  { href: "/doctor", label: "Crop doctor", Icon: Stethoscope },
-  { href: "/mandi", label: "Mandi", Icon: IndianRupee },
-  { href: "/ask", label: "Ask", Icon: Mic },
-  { href: "/more", label: "More", Icon: LayoutGrid },
+  { href: "/", label: L("Today"), Icon: House },
+  { href: "/doctor", label: L("Crop doctor"), Icon: Stethoscope },
+  { href: "/mandi", label: L("Mandi"), Icon: IndianRupee },
+  { href: "/ask", label: L("Ask"), Icon: Mic },
+  { href: "/more", label: L("More"), Icon: LayoutGrid },
 ];
 
 const SIDE_EXTRA = [
-  { href: "/crops", label: "My crops", Icon: Sprout },
-  { href: "/weather", label: "Weather", Icon: CloudSun },
-  { href: "/tools", label: "Calculators", Icon: Calculator },
-  { href: "/schemes", label: "Schemes", Icon: Landmark },
-  { href: "/help", label: "Helplines", Icon: Phone },
+  { href: "/crops", label: L("My crops"), Icon: Sprout },
+  { href: "/weather", label: L("Weather"), Icon: CloudSun },
+  { href: "/tools", label: L("Calculators"), Icon: Calculator },
+  { href: "/schemes", label: L("Schemes"), Icon: Landmark },
+  { href: "/help", label: L("Helplines"), Icon: Phone },
 ];
 
 const OPEN = ["/welcome", "/settings", "/~offline", "/about"];
