@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import {
-  Calculator, CloudSun, House, IndianRupee, Landmark, LayoutGrid, MapPin, Mic, Phone, Sprout, Stethoscope,
+  Calculator, CloudSun, NotebookPen, PawPrint, ShieldCheck, House, IndianRupee, Landmark, LayoutGrid, MapPin, Mic, Phone, Sprout, Stethoscope,
   WifiOff, X,
 } from "lucide-react";
 import Link from "next/link";
@@ -24,6 +24,9 @@ const SIDE_EXTRA = [
   { href: "/crops", label: L("My crops"), Icon: Sprout },
   { href: "/weather", label: L("Weather"), Icon: CloudSun },
   { href: "/tools", label: L("Calculators"), Icon: Calculator },
+  { href: "/diary", label: L("Farm diary"), Icon: NotebookPen },
+  { href: "/animals", label: L("My animals"), Icon: PawPrint },
+  { href: "/claim", label: L("Crop damaged?"), Icon: ShieldCheck },
   { href: "/schemes", label: L("Schemes"), Icon: Landmark },
   { href: "/help", label: L("Helplines"), Icon: Phone },
 ];

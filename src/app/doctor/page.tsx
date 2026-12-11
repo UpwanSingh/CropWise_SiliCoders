@@ -2,13 +2,14 @@
 
 import clsx from "clsx";
 import { Camera, ImagePlus, Phone, RefreshCw } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ProblemDetail } from "@/components/ProblemDetail";
 import { Btn, Card, Chip, Page, SectionTitle, Speak } from "@/components/ui";
 import { CROPS, cropById } from "@/lib/crops";
 import { PROBLEMS, problemsFor, rankBySymptoms, SYMPTOMS, type Symptom } from "@/lib/diseases";
 import { useI18n } from "@/lib/i18n";
-import { useProfile } from "@/lib/profile";
+import { listPhotos, putPhoto, deletePhoto, type Photo } from "@/lib/photos";
+import { uid, useProfile } from "@/lib/profile";
 
 type Dx = {
   isPlant: boolean; photoProblem: string | null; cropSeen: string; healthy: boolean;
@@ -53,12 +54,45 @@ export default function Doctor() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.crops.length]);
 
+  // photos taken without network wait here and are checked when the phone is back online
+  const [queue, setQueue] = useState<Photo[]>([]);
+  const loadQueue = useCallback(() => listPhotos("dx").then(setQueue), []);
+  const runQueue = useCallback(async () => {
+    const pending = (await listPhotos("dx")).filter((x) => !x.result);
+    for (const ph of pending) {
+      if (!navigator.onLine) break;
+      try {
+        const r = await fetch("/api/diagnose", {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ image: ph.data, cropId: ph.ref, lang }),
+        });
+        if (r.status === 503) break; // photo AI not available: keep waiting
+        if (r.ok) await putPhoto({ ...ph, result: await r.json() });
+      } catch {
+        break;
+      }
+    }
+    loadQueue();
+  }, [lang, loadQueue]);
+  useEffect(() => {
+    runQueue();
+    window.addEventListener("online", runQueue);
+    return () => window.removeEventListener("online", runQueue);
+  }, [runQueue]);
+
   const onFile = async (f?: File) => {
     if (!f) return;
     setErr(null);
     setDx(null);
     const data = await compress(f);
     setImg(data);
+    if (!navigator.onLine) {
+      await putPhoto({ id: uid(), kind: "dx", data, at: Date.now(), ref: cropId });
+      loadQueue();
+      setErr(t("No network. Photo saved — it will be checked automatically when you are online. Meanwhile tap the symptoms you see."));
+      setMode("symptoms");
+      return;
+    }
     setBusy(true);
     try {
       const r = await fetch("/api/diagnose", {
@@ -138,6 +172,31 @@ export default function Doctor() {
           </Card>
 
           {dx && <Diagnosis dx={dx} onOpen={(id) => { setOpen(id); setMode("symptoms"); }} />}
+
+          {queue.length > 0 && (
+            <>
+              <SectionTitle>{t("Saved photos")}</SectionTitle>
+              <ul className="space-y-2">
+                {queue.map((ph) => (
+                  <li key={ph.id} className="flex items-center gap-3 rounded-xl border border-line bg-card p-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={ph.data} alt="" className="h-14 w-14 rounded-lg object-cover" />
+                    <div className="min-w-0 flex-1 text-[15px]">
+                      {ph.result ? (
+                        <button className="text-left font-semibold text-leaf underline" onClick={() => { setImg(ph.data); setDx(ph.result as Dx); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+                          {(ph.result as Dx).healthy ? t("Looks healthy") : (ph.result as Dx).diagnoses[0]?.name} — {t("see result")}
+                        </button>
+                      ) : (
+                        <span className="text-ink-2">⏳ {t("Waiting for network to check")}</span>
+                      )}
+                      <div className="text-xs text-ink-3">{new Date(ph.at).toLocaleString()}</div>
+                    </div>
+                    <button onClick={() => deletePhoto(ph.id).then(loadQueue)} className="min-h-11 min-w-11 text-ink-3" aria-label={t("Remove")}>✕</button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </>
       )}
 

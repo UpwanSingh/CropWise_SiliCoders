@@ -264,6 +264,9 @@ export function CropAdder({ onAdded }: { onAdded?: () => void }) {
             <input type="number" inputMode="decimal" min={0.1} step={0.1} value={acres}
               onChange={(e) => setAcres(Math.max(0.1, Number(e.target.value)))} className={inputCls} />
           </Field>
+          <p className="rounded-xl bg-soil-soft px-3 py-2 text-[15px] text-soil">
+            🌱 <b>{t("Seed")}:</b> <span className="num">{+(crop.seed.qty * acres).toFixed(2)} {crop.seed.unit}</span> {t("for {a} acres", { a: acres })} · {t(crop.seed.note)}
+          </p>
           <Btn onClick={add} className="w-full"><Plus size={20} /> {t("Add {crop}", { crop: t(crop.name) })}</Btn>
         </div>
       )}

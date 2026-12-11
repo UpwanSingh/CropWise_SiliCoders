@@ -35,6 +35,8 @@ export type Crop = {
   price?: number; // typical market ₹/quintal when there is no MSP
   agmark: string; // commodity name on Agmarknet
   frostRisk: boolean;
+  /** seed needed per acre (amount + unit) and a short how-to */
+  seed: { qty: number; unit: "kg" | "g" | "q"; note: string };
   heatLimit?: { from: number; to: number; maxC: number };
   tasks: Task[];
 };
@@ -52,6 +54,7 @@ export const CROPS: Crop[] = [
     water: "medium", soils: ["alluvial", "loam", "clay", "black"], ph: [6, 8],
     npk: [120, 60, 40], nSplits: [{ day: 0, pct: 50 }, { day: 21, pct: 25 }, { day: 45, pct: 25 }],
     yieldQ: [18, 22], costAcre: 18000, msp: 2610, agmark: "Wheat", frostRisk: false,
+    seed: { qty: 40, unit: "kg", note: L("Late sowing (after 25 Nov): 50 kg. Treat seed with Trichoderma 4 g per kg.") },
     heatLimit: { from: 80, to: 125, maxC: 32 },
     tasks: [
       { day: 0, kind: "fertilize", text: L("Basal dose: all P & K and half N at sowing") },
@@ -78,6 +81,7 @@ export const CROPS: Crop[] = [
     water: "high", soils: ["clay", "alluvial", "loam"], ph: [5.5, 7.5],
     npk: [120, 60, 40], nSplits: [{ day: 0, pct: 33 }, { day: 25, pct: 33 }, { day: 50, pct: 34 }],
     yieldQ: [20, 25], costAcre: 22000, msp: 2441, agmark: "Paddy(Dhan)(Common)", frostRisk: false,
+    seed: { qty: 8, unit: "kg", note: L("For nursery to plant 1 acre; hybrids 3–4 kg. Soak seed 24 hours before sowing.") },
     tasks: [
       { day: 0, kind: "fertilize", text: L("Basal dose: all P & K and one-third N; zinc sulphate 25 kg/ha if zinc is low") },
       { day: 3, kind: "irrigate", text: L("Keep 2–5 cm standing water for the first weeks") },
@@ -102,6 +106,7 @@ export const CROPS: Crop[] = [
     water: "medium", soils: ["alluvial", "loam", "red", "black"], ph: [5.5, 7.5],
     npk: [120, 60, 40], nSplits: [{ day: 0, pct: 33 }, { day: 30, pct: 33 }, { day: 50, pct: 34 }],
     yieldQ: [20, 25], costAcre: 18000, msp: 2410, agmark: "Maize", frostRisk: false,
+    seed: { qty: 8, unit: "kg", note: L("Hybrid seed; rows 60 cm apart, plants 20 cm apart.") },
     heatLimit: { from: 50, to: 65, maxC: 35 },
     tasks: [
       { day: 0, kind: "fertilize", text: L("Basal dose: all P & K and one-third N") },
@@ -125,6 +130,7 @@ export const CROPS: Crop[] = [
     water: "low", soils: ["alluvial", "loam", "sandy"], ph: [6, 8],
     npk: [80, 40, 40], nSplits: [{ day: 0, pct: 50 }, { day: 30, pct: 50 }],
     yieldQ: [7, 9], costAcre: 14000, msp: 6613, agmark: "Mustard", frostRisk: true,
+    seed: { qty: 1.5, unit: "kg", note: L("Rows 45 cm apart; thin plants to 15 cm after 2 weeks.") },
     tasks: [
       { day: 0, kind: "fertilize", text: L("Basal dose: all P & K, half N and 40 kg/ha sulphur") },
       { day: 15, kind: "field", text: L("Thin plants to 10–15 cm apart") },
@@ -146,6 +152,7 @@ export const CROPS: Crop[] = [
     water: "low", soils: ["loam", "black", "alluvial", "clay"], ph: [6, 8],
     npk: [20, 40, 20], nSplits: [{ day: 0, pct: 100 }],
     yieldQ: [6, 8], costAcre: 12000, msp: 5958, agmark: "Bengal Gram(Gram)(Whole)", frostRisk: true,
+    seed: { qty: 32, unit: "kg", note: L("Large-seeded (kabuli) 40 kg. Treat with Rhizobium + Trichoderma.") },
     tasks: [
       { day: 0, kind: "fertilize", text: L("Treat seed with Rhizobium + Trichoderma; apply full fertilizer at sowing") },
       { day: 30, kind: "field", text: L("Nip the top buds to promote branching (nipping)") },
@@ -166,6 +173,7 @@ export const CROPS: Crop[] = [
     water: "medium", soils: ["alluvial", "loam", "sandy"], ph: [5.2, 6.5],
     npk: [180, 80, 100], nSplits: [{ day: 0, pct: 50 }, { day: 30, pct: 50 }],
     yieldQ: [100, 120], costAcre: 60000, price: 1100, agmark: "Potato", frostRisk: true,
+    seed: { qty: 10, unit: "q", note: L("Seed tubers of 30–50 g; cut large tubers with 2–3 eyes each.") },
     tasks: [
       { day: 0, kind: "fertilize", text: L("Basal dose: all P & K and half N in furrows") },
       { day: 10, kind: "irrigate", text: L("First light irrigation 8–10 days after planting") },
@@ -187,6 +195,7 @@ export const CROPS: Crop[] = [
     water: "medium", soils: ["loam", "red", "alluvial", "sandy"], ph: [6, 7],
     npk: [120, 80, 80], nSplits: [{ day: 0, pct: 40 }, { day: 30, pct: 30 }, { day: 60, pct: 30 }],
     yieldQ: [100, 160], costAcre: 70000, price: 1500, agmark: "Tomato", frostRisk: true,
+    seed: { qty: 60, unit: "g", note: L("For nursery to plant 1 acre; hybrids 40–50 g.") },
     tasks: [
       { day: 0, kind: "fertilize", text: L("Basal dose with well-rotted manure; transplant 25–30 day old seedlings") },
       { day: 15, kind: "field", text: L("Stake plants and remove weeds") },
@@ -207,6 +216,7 @@ export const CROPS: Crop[] = [
     water: "medium", soils: ["loam", "alluvial", "black", "red"], ph: [6, 7.5],
     npk: [100, 50, 80], nSplits: [{ day: 0, pct: 50 }, { day: 30, pct: 25 }, { day: 45, pct: 25 }],
     yieldQ: [80, 120], costAcre: 50000, price: 1800, agmark: "Onion", frostRisk: false,
+    seed: { qty: 3, unit: "kg", note: L("For nursery to plant 1 acre; transplant 6–8 week seedlings.") },
     tasks: [
       { day: 0, kind: "fertilize", text: L("Basal dose with sulphur 30 kg/ha; transplant 6–8 week seedlings") },
       { day: 3, kind: "irrigate", text: L("Light irrigation right after transplanting") },
@@ -228,6 +238,7 @@ export const CROPS: Crop[] = [
     water: "medium", soils: ["black", "alluvial", "loam"], ph: [6, 8],
     npk: [150, 60, 60], nSplits: [{ day: 0, pct: 20 }, { day: 30, pct: 30 }, { day: 60, pct: 30 }, { day: 90, pct: 20 }],
     yieldQ: [8, 12], costAcre: 30000, msp: 8267, agmark: "Cotton", frostRisk: false,
+    seed: { qty: 0.95, unit: "kg", note: L("Two 475 g packets of Bt seed with the refuge seed in the packet.") },
     tasks: [
       { day: 0, kind: "fertilize", text: L("Basal dose: all P & K and 20% N") },
       { day: 30, kind: "fertilize", text: L("Top-dress N; hoe and weed") },
@@ -249,6 +260,7 @@ export const CROPS: Crop[] = [
     water: "high", soils: ["alluvial", "loam", "black", "clay"], ph: [6.5, 8],
     npk: [150, 60, 60], nSplits: [{ day: 0, pct: 33 }, { day: 45, pct: 33 }, { day: 90, pct: 34 }],
     yieldQ: [300, 350], costAcre: 70000, price: 370, agmark: "Sugarcane", frostRisk: false,
+    seed: { qty: 30, unit: "q", note: L("Three-bud setts (about 16,000 per acre) from a healthy crop.") },
     tasks: [
       { day: 0, kind: "fertilize", text: L("Treat setts with fungicide; basal P & K and one-third N") },
       { day: 30, kind: "field", text: L("Gap filling and first hoeing") },
@@ -271,6 +283,7 @@ export const CROPS: Crop[] = [
     water: "medium", soils: ["black", "loam", "clay"], ph: [6, 7.5],
     npk: [20, 60, 40], nSplits: [{ day: 0, pct: 100 }],
     yieldQ: [8, 10], costAcre: 15000, msp: 5708, agmark: "Soyabean", frostRisk: false,
+    seed: { qty: 30, unit: "kg", note: L("Rows 45 cm apart. Treat with Rhizobium + PSB culture.") },
     tasks: [
       { day: 0, kind: "fertilize", text: L("Seed treatment with Rhizobium + PSB; full fertilizer and 20 kg/ha sulphur at sowing") },
       { day: 20, kind: "field", text: L("Weed control 20–25 days after sowing") },
@@ -290,6 +303,7 @@ export const CROPS: Crop[] = [
     water: "low", soils: ["sandy", "loam", "alluvial"], ph: [6.5, 8.5],
     npk: [80, 40, 20], nSplits: [{ day: 0, pct: 50 }, { day: 25, pct: 50 }],
     yieldQ: [8, 12], costAcre: 10000, msp: 2900, agmark: "Bajra(Pearl Millet/Cumbu)", frostRisk: false,
+    seed: { qty: 1.6, unit: "kg", note: L("Hybrid seed; rows 45 cm apart.") },
     tasks: [
       { day: 0, kind: "fertilize", text: L("Basal dose: all P & K and half N") },
       { day: 20, kind: "field", text: L("Thinning and weeding") },
@@ -309,6 +323,7 @@ export const CROPS: Crop[] = [
     water: "low", soils: ["black", "loam", "red", "alluvial"], ph: [6.5, 7.5],
     npk: [25, 50, 20], nSplits: [{ day: 0, pct: 100 }],
     yieldQ: [6, 8], costAcre: 15000, msp: 8450, agmark: "Arhar (Tur/Red Gram)(Whole)", frostRisk: true,
+    seed: { qty: 6, unit: "kg", note: L("Rows 60–90 cm apart. Treat with Rhizobium.") },
     tasks: [
       { day: 0, kind: "fertilize", text: L("Rhizobium seed treatment; full fertilizer at sowing") },
       { day: 25, kind: "field", text: L("Two weedings by 45 days") },
@@ -328,6 +343,7 @@ export const CROPS: Crop[] = [
     water: "low", soils: ["sandy", "red", "loam", "alluvial"], ph: [6, 7.5],
     npk: [25, 50, 40], nSplits: [{ day: 0, pct: 100 }],
     yieldQ: [8, 10], costAcre: 25000, msp: 7517, agmark: "Groundnut", frostRisk: false,
+    seed: { qty: 40, unit: "kg", note: L("Kernels; bold-seeded varieties 50 kg. Treat with Trichoderma.") },
     tasks: [
       { day: 0, kind: "fertilize", text: L("Full fertilizer at sowing; treat seed with Trichoderma") },
       { day: 40, kind: "fertilize", text: L("Apply gypsum 200 kg/acre at pegging and earth up") },
@@ -346,6 +362,7 @@ export const CROPS: Crop[] = [
     water: "low", soils: ["loam", "sandy", "alluvial", "red"], ph: [6.2, 7.5],
     npk: [20, 40, 20], nSplits: [{ day: 0, pct: 100 }],
     yieldQ: [4, 5], costAcre: 10000, msp: 8780, agmark: "Green Gram (Moong)(Whole)", frostRisk: false,
+    seed: { qty: 8, unit: "kg", note: L("Rows 30 cm apart. Treat with Rhizobium.") },
     tasks: [
       { day: 0, kind: "fertilize", text: L("Rhizobium seed treatment; full fertilizer at sowing") },
       { day: 20, kind: "field", text: L("Weed once at 20–25 days") },

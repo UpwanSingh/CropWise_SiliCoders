@@ -1,13 +1,11 @@
 "use client";
 
-import { useChat } from "@ai-sdk/react";
 import clsx from "clsx";
-import { DefaultChatTransport } from "ai";
 import { Mic, Send, Square, Trash } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useWeather } from "@/components/Providers";
 import { Speak } from "@/components/ui";
-import { chatFetch } from "@/lib/browserAI";
+import { useFarmChat } from "@/lib/browserAI";
 import { farmContext } from "@/lib/context";
 import { cropById } from "@/lib/crops";
 import { L, useI18n } from "@/lib/i18n";
@@ -57,11 +55,8 @@ export default function Ask() {
   const bottom = useRef<HTMLDivElement>(null);
   const speaker = useSpeaker(speechLang);
 
-  const transport = useMemo(
-    () => new DefaultChatTransport({ api: "/api/chat", body: () => ctxRef.current, fetch: chatFetch }),
-    [],
-  );
-  const { messages, sendMessage, status, stop, error, setMessages } = useChat({ transport });
+  const getBody = useCallback(() => ctxRef.current, []);
+  const { messages, send: sendMessage, status, stop, error, setMessages } = useFarmChat(getBody);
 
   useEffect(() => {
     const saved = sessionStorage.getItem("cw.chat");
@@ -80,7 +75,7 @@ export default function Ask() {
     const last = messages[messages.length - 1];
     if (last?.role === "assistant" && last.id !== lastSpoken.current) {
       lastSpoken.current = last.id;
-      speaker.speak(last.parts.map((x) => (x.type === "text" ? x.text : "")).join(" "));
+      speaker.speak(last.text);
     }
   }, [status, messages, autoSpeak, speaker]);
 
@@ -88,7 +83,7 @@ export default function Ask() {
     const s = text.trim();
     if (!s || status === "streaming" || status === "submitted") return;
     speaker.stop();
-    sendMessage({ text: s });
+    sendMessage(s);
     setInput("");
   };
 
@@ -125,7 +120,7 @@ export default function Ask() {
           </div>
         )}
         {messages.map((m) => {
-          const text = m.parts.map((x) => (x.type === "text" ? x.text : "")).join("");
+          const text = m.text;
           return (
             <div key={m.id} className={clsx("flex", m.role === "user" ? "justify-end" : "justify-start")}>
               <div className={clsx("max-w-[88%] rounded-2xl px-4 py-2.5 leading-relaxed", m.role === "user" ? "bg-leaf text-white" : "border border-line bg-card")}>
@@ -135,10 +130,10 @@ export default function Ask() {
             </div>
           );
         })}
-        {status === "submitted" && <div className="w-24 animate-pulse rounded-2xl bg-card px-4 py-3 text-ink-3">• • •</div>}
+        {status === "submitted" && messages[messages.length - 1]?.text === "" && <div className="w-24 animate-pulse rounded-2xl bg-card px-4 py-3 text-ink-3">• • •</div>}
         {error && (
           <div className="rounded-xl bg-warn-soft p-3 text-warn">
-            {/FREE_LIMIT|402|429|rate/i.test(String(error.message))
+            {/FREE_LIMIT|402|429|rate|quota/i.test(String(error))
               ? t("The free AI is busy. Please wait 45 seconds and ask again.")
               : t("Could not get an answer. Check your internet and try again, or call 1800-180-1551.")}
           </div>

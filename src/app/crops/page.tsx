@@ -99,6 +99,10 @@ export default function Crops() {
               <Card className="!p-3"><div className="text-xs text-ink-3">{t("Gross income")}</div><div className="num font-bold">{inr(income)}</div></Card>
             </div>
 
+            <p className="mt-2 rounded-xl bg-soil-soft px-3 py-2 text-[15px] text-soil">
+              🌱 <b>{t("Seed")}:</b> <span className="num">{+(c.seed.qty * fc.acres).toFixed(2)} {c.seed.unit}</span> {t("for {a} acres", { a: fc.acres })} · {t(c.seed.note)}
+            </p>
+
             <SectionTitle>{t("Full plan")}</SectionTitle>
             <ol className="relative space-y-2 border-l-2 border-line pl-4">
               {c.tasks.map((k, i) => {

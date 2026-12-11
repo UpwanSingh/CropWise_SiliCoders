@@ -4,7 +4,7 @@ import { problemsFor } from "@/lib/diseases";
 import { BANNED, isBanned } from "@/lib/pesticides";
 import { LANG_FULL, visionModel } from "@/lib/server/ai";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const schema = z.object({
   isPlant: z.boolean().describe("false if the photo is not a crop plant / leaf / fruit"),

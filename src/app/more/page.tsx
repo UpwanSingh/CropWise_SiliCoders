@@ -5,6 +5,9 @@ import { Page } from "@/components/ui";
 import { L, useI18n } from "@/lib/i18n";
 
 const ITEMS = [
+  { href: "/claim", icon: "🧊", label: L("Crop damaged?"), sub: L("Insurance claim in 72 hours") },
+  { href: "/diary", icon: "📒", label: L("Farm diary"), sub: L("Real cost and profit") },
+  { href: "/animals", icon: "🐄", label: L("My animals"), sub: L("Heat alerts, vaccines") },
   { href: "/crops", icon: "🌾", label: L("My crops"), sub: L("Day-by-day plan") },
   { href: "/weather", icon: "⛅", label: L("Weather"), sub: L("Spray window, rain, soil water") },
   { href: "/recommend", icon: "🌱", label: L("What to sow next"), sub: L("Best crop for your land") },

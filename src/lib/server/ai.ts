@@ -36,7 +36,7 @@ async function detect(): Promise<Status> {
   if (google) {
     for (const m of GEMINI_CANDIDATES) {
       try {
-        await generateText({ model: google(m), prompt: "Reply OK", maxOutputTokens: 16 });
+        await generateText({ model: google(m), prompt: "Reply OK", maxOutputTokens: 16, abortSignal: AbortSignal.timeout(8000), maxRetries: 0 });
         return { provider: "google", model: m, at: Date.now() };
       } catch (e) {
         // a rate-limited model exists and works with this key — use it rather than a weaker one
@@ -46,7 +46,7 @@ async function detect(): Promise<Status> {
     }
   }
   try {
-    await generateText({ model: gateway("google/gemini-3.5-flash-lite"), prompt: "Reply OK", maxOutputTokens: 8 });
+    await generateText({ model: gateway("google/gemini-3.5-flash-lite"), prompt: "Reply OK", maxOutputTokens: 8, abortSignal: AbortSignal.timeout(8000), maxRetries: 0 });
     return { provider: "gateway", at: Date.now() };
   } catch (e) {
     reasons.push(`gateway: ${errMsg(e)}`);

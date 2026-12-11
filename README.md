@@ -19,10 +19,22 @@ their own field — and why.
 | **Calculators** | Fertilizer bags (urea / DAP or SSP / MOP) from Soil Health Card values with split dates and cost; profit per acre with break-even vs MSP; KCC interest. |
 | **What to sow next** | Crops ranked for their soil, pH, water source, rotation and profit. |
 | **Schemes** | Eligibility check for PM-KISAN, PMFBY, KCC, Soil Health Card, Maandhan, PM-KUSUM, PMKSY, e-NAM, AgriStack — documents, how to apply, deadlines. |
+| **Crop damaged?** | PMFBY claim helper: 72-hour countdown, geotagged + time-stamped photos saved on the phone (works offline), how to report (14447, Crop Insurance app, bank), complaint number, ready report to send by SMS/WhatsApp. Today raises it automatically after heavy rain or hail. |
+| **Farm diary** | One-tap spending and income per crop → real profit, cost per acre, average sale price. Shareable for KCC applications. |
+| **My animals** | Heat-stress (THI) alerts for cows, buffaloes and goats from the forecast, cold-night care, vaccination calendar (FMD, HS, BQ, LSD, Brucellosis, PPR, ET, deworming) with due reminders on Today, mobile vet 1962. |
 | **Helplines & safety** | One-tap calls (KCC 1800-180-1551, PM-KISAN 155261, PMFBY 14447), banned-pesticide checker, spraying safety. |
 
-Works offline (installable PWA; last weather, prices, plan, calculators and symptom checker are cached).
-No account: the farm profile stays on the phone.
+Built for cheap phones and weak networks:
+- **Light:** first install ≈ 0.9 MB (≈ 300 KB compressed); body text uses the phone's built-in Indic fonts; only the
+  chosen language pack is downloaded; no AI library on the phone.
+- **Offline-first:** installable PWA; Today's advice keeps working from the last 8-day forecast; plans, calculators,
+  diary, claims and the symptom checker need no network; crop-doctor photos taken offline are diagnosed
+  automatically when the network returns.
+- **No data? Use SMS:** sharing falls back to SMS when offline; every helpline is one tap.
+- No account: the farm profile and photos stay on the phone.
+
+Also: harvest-window advice (next 3 dry days), missed critical-irrigation alerts, seed rate per acre for every crop,
+and Soil Health Card scanning (photo → values) in the fertilizer calculator.
 
 Languages: English, हिन्दी, मराठी, ਪੰਜਾਬੀ, ગુજરાતી, বাংলা, தமிழ், తెలుగు, ಕನ್ನಡ.
 

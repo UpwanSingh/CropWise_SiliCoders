@@ -98,7 +98,7 @@ describe("spray window", () => {
 });
 
 describe("irrigation and weather alerts", () => {
-  const p = farm();
+  const p = farm({ done: { "w:1": 1 } }); // first irrigation (day 21) already given
   const fc = p.crops[0];
   const wheat = cropById("wheat")!;
   it("asks to irrigate when the root zone is dry, urgently at a critical stage", () => {
@@ -112,6 +112,11 @@ describe("irrigation and weather alerts", () => {
   });
   it("is calm when soil is moist", () => {
     expect(irrigationAdvice(makeWeather({ sm: 0.29 }), p, fc, wheat)!.level).toBe("good");
+  });
+  it("flags a missed critical irrigation even if the soil model looks moist", () => {
+    const a = irrigationAdvice(makeWeather({ sm: 0.29 }), farm(), farm().crops[0], wheat)!;
+    expect(a.level).toBe("danger");
+    expect(a.title).toContain("was due");
   });
   it("raises frost alerts", () => {
     const alerts = weatherAlerts(makeWeather({ tmin: 1.5 }), farm({ crops: [{ id: "m", cropId: "mustard", sownOn: "2026-10-15", acres: 1 }] }));
@@ -170,5 +175,42 @@ describe("crop recommendation and schemes", () => {
   it("counts down to the rabi crop insurance cut-off", () => {
     const d = nextDeadline("12-31", new Date("2026-12-11T10:00:00"));
     expect(d.days).toBe(21);
+  });
+});
+
+import { animalAlerts, harvestAdvice } from "@/lib/advisories";
+import { heatOutlook, thi, thiLevel, vaccineDue, VACCINES } from "@/lib/livestock";
+
+describe("livestock", () => {
+  it("computes the temperature-humidity index and levels", () => {
+    expect(Math.round(thi(35, 60))).toBe(87); // 95 - 0.22 × 37
+    expect(thiLevel(70)).toBe("none");
+    expect(thiLevel(80)).toBe("moderate");
+    expect(heatOutlook(makeWeather({ temp: 38, rh: 60 })).level).toBe("severe");
+  });
+  it("tracks vaccine due dates", () => {
+    const fmd = VACCINES.find((v) => v.id === "fmd")!;
+    expect(vaccineDue(fmd, undefined).status).toBe("unknown");
+    expect(vaccineDue(fmd, "2026-06-01", new Date("2026-12-11T00:00:00")).status).toBe("overdue");
+    expect(vaccineDue(fmd, "2026-11-01", new Date("2026-12-11T00:00:00")).status).toBe("ok");
+  });
+  it("alerts only farmers who keep animals", () => {
+    const hot = makeWeather({ temp: 38, rh: 60 });
+    expect(animalAlerts(hot, farm())).toEqual([]);
+    const withCows = farm({ animals: { cow: 2, buffalo: 0, goat: 0, vacc: {} } });
+    expect(animalAlerts(hot, withCows).some((a) => a.id === "thi")).toBe(true);
+  });
+});
+
+describe("harvest window", () => {
+  const ripe = farm({ crops: [{ id: "h", cropId: "mustard", sownOn: new Date(Date.now() - 128 * 864e5).toISOString().slice(0, 10), acres: 1 }] });
+  it("says harvest now when 3 dry days are ahead", () => {
+    expect(harvestAdvice(makeWeather(), ripe)[0].level).toBe("good");
+  });
+  it("warns when rain comes during harvest", () => {
+    expect(harvestAdvice(makeWeather({ dailyRain: 6 }), ripe)[0].level).toBe("warn");
+  });
+  it("stays quiet for young crops", () => {
+    expect(harvestAdvice(makeWeather(), farm())).toEqual([]);
   });
 });

@@ -166,7 +166,9 @@ export function Share({ text, className, label }: { text: string; className?: st
         /* user cancelled or not allowed: fall back */
       }
     }
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    // no internet: SMS still works on every phone
+    if (!navigator.onLine) location.href = `sms:?body=${encodeURIComponent(msg)}`;
+    else window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
   };
   return (
     <button

@@ -22,6 +22,9 @@ const TILES = [
   { href: "/tools/profit", icon: "📊", label: L("Profit per acre") },
   { href: "/recommend", icon: "🌱", label: L("What to sow next") },
   { href: "/schemes", icon: "🏛️", label: L("Schemes for me") },
+  { href: "/claim", icon: "🧊", label: L("Crop damaged?") },
+  { href: "/diary", icon: "📒", label: L("Farm diary") },
+  { href: "/animals", icon: "🐄", label: L("My animals") },
   { href: "/help", icon: "📞", label: L("Helplines") },
 ];
 

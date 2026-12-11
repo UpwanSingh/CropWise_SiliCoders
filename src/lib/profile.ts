@@ -24,6 +24,35 @@ export type FieldCrop = {
 
 export type SoilCard = { n?: number; p?: number; k?: number; ph?: number; oc?: number; ec?: number };
 
+export type DiaryEntry = {
+  id: string;
+  date: string; // YYYY-MM-DD
+  kind: "expense" | "income";
+  category: string;
+  amount: number;
+  fieldId?: string; // FieldCrop id
+  qty?: number; // quintal sold, bags bought, etc.
+  note?: string;
+};
+
+export type Claim = {
+  id: string;
+  fieldId?: string;
+  cause: string;
+  lossAt: number; // when the damage happened
+  createdAt: number;
+  reported?: number; // when the farmer reported it
+  docket?: string; // complaint / ticket number
+  note?: string;
+};
+
+export type Animals = {
+  cow: number;
+  buffalo: number;
+  goat: number;
+  vacc: Record<string, string>; // vaccine id -> last date given (YYYY-MM-DD)
+};
+
 export type Profile = {
   place?: Place;
   landAcres: number;
@@ -33,6 +62,9 @@ export type Profile = {
   crops: FieldCrop[];
   done: Record<string, number>; // taskKey -> timestamp
   onboarded: boolean;
+  diary: DiaryEntry[];
+  claims: Claim[];
+  animals: Animals;
 };
 
 const KEY = "cw.profile.v1";
@@ -44,6 +76,9 @@ export const emptyProfile: Profile = {
   crops: [],
   done: {},
   onboarded: false,
+  diary: [],
+  claims: [],
+  animals: { cow: 0, buffalo: 0, goat: 0, vacc: {} },
 };
 
 let cache: Profile | null = null;

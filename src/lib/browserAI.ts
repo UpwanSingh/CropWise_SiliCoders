@@ -1,15 +1,12 @@
 "use client";
 
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import {
-  convertToModelMessages, createUIMessageStreamResponse, streamText, toUIMessageStream, type UIMessage,
-} from "ai";
+import { useCallback, useRef, useState } from "react";
 import { farmerInstructions } from "./prompt";
 
 /**
- * When the Vercel AI Gateway is not enabled, chat runs on a free keyless model called
- * directly from the farmer's phone. The free tier is rate-limited per IP address, so calling
- * it from each phone (not from shared server IPs) gives every farmer their own quota.
+ * Tiny streaming chat client (no AI SDK on the phone: saves ~500 KB of JavaScript for cheap phones).
+ *  - "server": our /api/chat (Gemini or Vercel AI Gateway), AI SDK UI-message stream (SSE).
+ *  - "free":   Pollinations called directly from the phone, so every farmer has their own free quota.
  */
 let mode: Promise<"server" | "free"> | null = null;
 export function aiMode() {
@@ -20,19 +17,104 @@ export function aiMode() {
   return mode;
 }
 
-const free = createOpenAICompatible({ name: "pollinations", baseURL: "https://text.pollinations.ai/openai" });
+export type ChatMsg = { id: string; role: "user" | "assistant"; text: string };
+export type ChatStatus = "ready" | "submitted" | "streaming" | "error";
 
-export const chatFetch: typeof fetch = async (input, init) => {
-  if ((await aiMode()) === "server") return fetch(input, init);
-  const body = JSON.parse(String(init?.body ?? "{}")) as { messages: UIMessage[]; lang?: string; context?: string };
-  const messages = (body.messages || []).slice(-12).map((m) => ({ ...m, parts: m.parts.filter((p) => p.type === "text") }));
-  const result = streamText({
-    model: free.chatModel("openai"),
-    instructions: farmerInstructions(body.lang || "en", body.context || ""),
-    messages: await convertToModelMessages(messages),
-    maxOutputTokens: 900,
-    abortSignal: init?.signal ?? undefined,
-    maxRetries: 1,
-  });
-  return createUIMessageStreamResponse({ stream: toUIMessageStream({ stream: result.stream }) });
-};
+async function* sseLines(res: Response) {
+  const reader = res.body!.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, i).trim();
+      buf = buf.slice(i + 1);
+      if (line.startsWith("data:")) yield line.slice(5).trim();
+    }
+  }
+}
+
+const rid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+export function useFarmChat(getBody: () => { lang: string; context: string }) {
+  const [messages, setMessages] = useState<ChatMsg[]>([]);
+  const [status, setStatus] = useState<ChatStatus>("ready");
+  const [error, setError] = useState<string | null>(null);
+  const abort = useRef<AbortController | null>(null);
+  const latest = useRef<ChatMsg[]>([]);
+  latest.current = messages;
+
+  const send = useCallback(
+    async (text: string) => {
+      const user: ChatMsg = { id: rid(), role: "user", text };
+      const bot: ChatMsg = { id: rid(), role: "assistant", text: "" };
+      const history = [...latest.current, user];
+      setMessages([...history, bot]);
+      setStatus("submitted");
+      setError(null);
+      const ac = new AbortController();
+      abort.current = ac;
+      const { lang, context } = getBody();
+      const append = (d: string) =>
+        setMessages((m) => m.map((x) => (x.id === bot.id ? { ...x, text: x.text + d } : x)));
+      try {
+        const recent = history.slice(-12);
+        const m = await aiMode();
+        const res =
+          m === "server"
+            ? await fetch("/api/chat", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                signal: ac.signal,
+                body: JSON.stringify({
+                  lang, context,
+                  messages: recent.map((x) => ({ id: x.id, role: x.role, parts: [{ type: "text", text: x.text }] })),
+                }),
+              })
+            : await fetch("https://text.pollinations.ai/openai", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                signal: ac.signal,
+                body: JSON.stringify({
+                  model: "openai", stream: true, max_tokens: 900,
+                  messages: [
+                    { role: "system", content: farmerInstructions(lang, context) },
+                    ...recent.map((x) => ({ role: x.role, content: x.text })),
+                  ],
+                }),
+              });
+        if (!res.ok || !res.body) throw new Error(`${res.status} ${await res.text().catch(() => "")}`);
+        setStatus("streaming");
+        for await (const data of sseLines(res)) {
+          if (data === "[DONE]") break;
+          let j: { type?: string; delta?: string; errorText?: string; choices?: { delta?: { content?: string } }[] };
+          try {
+            j = JSON.parse(data);
+          } catch {
+            continue;
+          }
+          if (m === "server") {
+            if (j.type === "text-delta" && j.delta) append(j.delta);
+            if (j.type === "error") throw new Error(j.errorText || "error");
+          } else {
+            const d = j.choices?.[0]?.delta?.content;
+            if (d) append(d);
+          }
+        }
+        setStatus("ready");
+      } catch (e) {
+        if (ac.signal.aborted) return setStatus("ready");
+        setError(String(e instanceof Error ? e.message : e));
+        setStatus("error");
+        setMessages((cur) => cur.filter((x) => !(x.id === bot.id && !x.text)));
+      }
+    },
+    [getBody],
+  );
+
+  const stop = useCallback(() => abort.current?.abort(), []);
+  return { messages, setMessages, status, error, send, stop };
+}

@@ -3,7 +3,7 @@ import {
 } from "ai";
 import { farmerInstructions, textModel } from "@/lib/server/ai";
 
-export const maxDuration = 60;
+export const maxDuration = 90;
 
 export async function POST(req: Request) {
   const body = (await req.json()) as { messages: UIMessage[]; lang?: string; context?: string };

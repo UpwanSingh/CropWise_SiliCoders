@@ -1,12 +1,14 @@
 "use client";
 
 import clsx from "clsx";
-import { useEffect, useState } from "react";
+import { Camera } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { CropSelect } from "@/components/CropSelect";
 import { Card, Chip, Field, inputCls, Page, SectionTitle, Speak } from "@/components/ui";
 import { cropById } from "@/lib/crops";
 import { BAG_KG, fertilizerPlan, PRICES } from "@/lib/fertilizer";
 import { inr, LANGS, useI18n } from "@/lib/i18n";
+import { compressImage } from "@/lib/photos";
 import { saveProfile, useProfile, type SoilCard } from "@/lib/profile";
 
 const RATING: Record<string, string> = { low: "bg-danger-soft text-danger", medium: "bg-mustard-soft text-warn", high: "bg-leaf-soft text-leaf" };
@@ -34,6 +36,28 @@ export default function Fertilizer() {
   const dateOf = (day: number) =>
     fc ? new Date(new Date(fc.sownOn + "T00:00:00").getTime() + day * 864e5).toLocaleDateString(locale, { day: "numeric", month: "short" }) : null;
 
+  const scanRef = useRef<HTMLInputElement>(null);
+  const [scan, setScan] = useState<{ busy: boolean; msg?: string; ok?: boolean }>({ busy: false });
+  const scanCard = async (f?: File) => {
+    if (!f) return;
+    if (!navigator.onLine) return setScan({ busy: false, msg: t("Scanning needs internet. Type the values below instead.") });
+    setScan({ busy: true });
+    try {
+      const image = await compressImage(f, 1600, 0.85);
+      const r = await fetch("/api/soilcard", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ image }) });
+      if (r.status === 503) return setScan({ busy: false, msg: t("Card scanning is not switched on. Type the values below.") });
+      if (r.status === 429) return setScan({ busy: false, msg: t("The free AI is busy. Please wait 45 seconds and ask again.") });
+      const j = await r.json();
+      if (!r.ok || !j.isSoilCard) return setScan({ busy: false, msg: t("Could not read a Soil Health Card in this photo. Take a clear, flat photo in daylight.") });
+      const next: SoilCard = {};
+      for (const k of ["n", "p", "k", "ph", "oc", "ec"] as const) if (typeof j[k] === "number") next[k] = j[k];
+      saveProfile((pp) => ({ soilCard: { ...pp.soilCard, ...next } }));
+      setScan({ busy: false, ok: true, msg: t("Values filled from your card. Please check each number with your card.") + (j.notes ? ` (${j.notes})` : "") });
+    } catch {
+      setScan({ busy: false, msg: t("Could not read the card. Type the values below.") });
+    }
+  };
+
   const setCard = (k: keyof SoilCard, v: string) =>
     saveProfile((pp) => ({ soilCard: { ...pp.soilCard, [k]: v === "" ? undefined : Number(v) } }));
 
@@ -58,6 +82,11 @@ export default function Fertilizer() {
 
       <SectionTitle>{t("Soil Health Card values")}</SectionTitle>
       <Card>
+        <input ref={scanRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { scanCard(e.target.files?.[0]); e.target.value = ""; }} />
+        <button onClick={() => scanRef.current?.click()} disabled={scan.busy} className="mb-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-leaf/40 bg-leaf-soft font-semibold text-leaf">
+          <Camera size={20} /> {scan.busy ? t("Reading your card…") : t("Scan Soil Health Card with camera")}
+        </button>
+        {scan.msg && <p className={clsx("mb-3 rounded-xl p-3 text-[15px]", scan.ok ? "bg-leaf-soft text-leaf" : "bg-warn-soft text-warn")}>{scan.msg}</p>}
         <p className="mb-3 text-[15px] text-ink-2">{t("Enter from your card (kg per hectare). Leave empty if you have no card — the standard dose is used.")}</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {([
