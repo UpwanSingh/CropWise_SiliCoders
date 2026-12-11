@@ -43,11 +43,17 @@ is general guidance — the app tells farmers to follow their state's package of
 
 ## AI
 
-- **Vercel AI Gateway** (`google/gemini-3.7-flash`) powers photo diagnosis and the best chat answers. On Vercel it
-  authenticates with OIDC automatically — no API key in the code.
-  **To switch it on:** add a payment method to the Vercel team (this unlocks the free monthly AI credit). No redeploy is needed.
-- Until then, chat runs on a free keyless model (Pollinations) **called from the farmer's phone**, so every farmer
-  has their own free quota; photo diagnosis falls back to the symptom checker.
+The app picks the first AI option that works (checked automatically, re-checked every few hours):
+
+1. **Google Gemini, free key (recommended)** — create a free key at https://aistudio.google.com/apikey (no card
+   needed) and add it to the Vercel project as `GOOGLE_GENERATIVE_AI_API_KEY`, then redeploy. Turns on photo
+   diagnosis and the better chat. The newest Flash model the key can use is picked automatically
+   (override with `CW_GOOGLE_MODEL`).
+2. **Vercel AI Gateway** — works through OIDC once a payment method is added to the Vercel team.
+3. **Free keyless fallback** — chat runs on Pollinations **from the farmer's phone** (each phone has its own free
+   quota); photo diagnosis falls back to the offline symptom checker.
+
+Settings → "About this app" shows whether photo diagnosis is on.
 
 ## Run locally
 
@@ -58,7 +64,7 @@ npx vercel env pull      # writes VERCEL_OIDC_TOKEN to .env.local (valid 12 h)
 npm run dev
 ```
 
-Optional env vars: `AI_GATEWAY_API_KEY`, `CW_TEXT_MODEL`, `CW_VISION_MODEL`, `CW_AI=free` (force free mode),
+Optional env vars: `GOOGLE_GENERATIVE_AI_API_KEY`, `CW_GOOGLE_MODEL`, `AI_GATEWAY_API_KEY`, `CW_TEXT_MODEL`, `CW_VISION_MODEL`, `CW_AI=free` (force free mode),
 `NEXT_PUBLIC_DATA_GOV_IN_KEY` (free personal key from data.gov.in; the published sample key is the default).
 
 Translations: UI text is written in English with `t("…")` / `L("…")`. After adding text run

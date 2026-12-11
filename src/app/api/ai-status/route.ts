@@ -1,6 +1,6 @@
-import { gatewayStatus } from "@/lib/server/ai";
+import { aiStatus } from "@/lib/server/ai";
 
 export async function GET() {
-  const s = await gatewayStatus();
-  return Response.json({ vision: s.ok, chat: true, provider: s.ok ? "gateway" : "free" });
+  const s = await aiStatus();
+  return Response.json({ vision: s.provider !== "free", chat: true, provider: s.provider, model: s.model ?? null });
 }

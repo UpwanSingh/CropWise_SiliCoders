@@ -11,11 +11,11 @@ import { farmerInstructions } from "./prompt";
  * directly from the farmer's phone. The free tier is rate-limited per IP address, so calling
  * it from each phone (not from shared server IPs) gives every farmer their own quota.
  */
-let mode: Promise<"gateway" | "free"> | null = null;
+let mode: Promise<"server" | "free"> | null = null;
 export function aiMode() {
   mode ??= fetch("/api/ai-status")
     .then((r) => r.json())
-    .then((j) => (j.provider === "gateway" ? "gateway" : "free") as "gateway" | "free")
+    .then((j) => (j.provider === "free" ? "free" : "server") as "server" | "free")
     .catch(() => "free" as const);
   return mode;
 }
@@ -23,7 +23,7 @@ export function aiMode() {
 const free = createOpenAICompatible({ name: "pollinations", baseURL: "https://text.pollinations.ai/openai" });
 
 export const chatFetch: typeof fetch = async (input, init) => {
-  if ((await aiMode()) === "gateway") return fetch(input, init);
+  if ((await aiMode()) === "server") return fetch(input, init);
   const body = JSON.parse(String(init?.body ?? "{}")) as { messages: UIMessage[]; lang?: string; context?: string };
   const messages = (body.messages || []).slice(-12).map((m) => ({ ...m, parts: m.parts.filter((p) => p.type === "text") }));
   const result = streamText({

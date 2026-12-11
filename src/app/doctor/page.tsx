@@ -69,6 +69,8 @@ export default function Doctor() {
       if (r.status === 503) {
         setErr(t("Photo diagnosis is not switched on yet. Tap the symptoms you see instead — it works offline."));
         setMode("symptoms");
+      } else if (r.status === 429) {
+        setErr(t("The free AI is busy. Please wait 45 seconds and ask again."));
       } else if (!r.ok) {
         setErr(t("Could not check the photo. Check your internet and try again, or use symptoms."));
       } else setDx(await r.json());
