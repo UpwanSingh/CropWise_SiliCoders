@@ -1,6 +1,6 @@
 import { generateText, Output } from "ai";
 import { z } from "zod";
-import { visionModel } from "@/lib/server/ai";
+import { AIBusyError, hasServerAI, runAI } from "@/lib/server/ai";
 
 export const maxDuration = 120;
 
@@ -20,11 +20,10 @@ export async function POST(req: Request) {
   const { image } = (await req.json()) as { image?: string };
   if (!image?.startsWith("data:image/")) return Response.json({ error: "image required" }, { status: 400 });
   if (image.length > 3_500_000) return Response.json({ error: "image too large" }, { status: 413 });
-  const model = await visionModel();
-  if (!model) return Response.json({ error: "vision_unavailable" }, { status: 503 });
+  if (!(await hasServerAI())) return Response.json({ error: "vision_unavailable" }, { status: 503 });
   try {
-    const { output } = await generateText({
-      model,
+    const { output } = await runAI("vision", (model) => generateText({
+      model, maxRetries: 0, abortSignal: AbortSignal.timeout(40000),
       output: Output.object({ schema }),
       instructions: `Read an Indian Soil Health Card (any language) or soil test report. Extract the farmer's soil test VALUES (not the
 rating words, not the recommended doses). Convert to these units: N, P, K in kg/ha (if given in ppm multiply by 2.24;
@@ -34,10 +33,10 @@ not printed or not readable. Never guess numbers.`,
         { type: "text", text: "Extract the soil test values from this card." },
         { type: "file", mediaType: "image", data: image.split(",")[1] },
       ] }],
-    });
+    }));
     return Response.json(output);
   } catch (e) {
-    const busy = /429|quota|RESOURCE_EXHAUSTED/i.test(String(e));
+    const busy = e instanceof AIBusyError || /429|quota|RESOURCE_EXHAUSTED/i.test(String(e));
     return Response.json({ error: busy ? "busy" : "read_failed" }, { status: busy ? 429 : 502 });
   }
 }

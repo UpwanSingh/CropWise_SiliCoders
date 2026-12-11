@@ -60,9 +60,8 @@ export function useFarmChat(getBody: () => { lang: string; context: string }) {
       const { lang, context } = getBody();
       const append = (d: string) =>
         setMessages((m) => m.map((x) => (x.id === bot.id ? { ...x, text: x.text + d } : x)));
-      try {
-        const recent = history.slice(-12);
-        const m = await aiMode();
+      const recent = history.slice(-12);
+      const ask = async (m: "server" | "free") => {
         const res =
           m === "server"
             ? await fetch("/api/chat", {
@@ -86,8 +85,9 @@ export function useFarmChat(getBody: () => { lang: string; context: string }) {
                   ],
                 }),
               });
-        if (!res.ok || !res.body) throw new Error(`${res.status} ${await res.text().catch(() => "")}`);
+        if (!res.ok || !res.body) throw new Error(`${m}:${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
         setStatus("streaming");
+        let got = 0;
         for await (const data of sseLines(res)) {
           if (data === "[DONE]") break;
           let j: { type?: string; delta?: string; errorText?: string; choices?: { delta?: { content?: string } }[] };
@@ -96,18 +96,26 @@ export function useFarmChat(getBody: () => { lang: string; context: string }) {
           } catch {
             continue;
           }
-          if (m === "server") {
-            if (j.type === "text-delta" && j.delta) append(j.delta);
-            if (j.type === "error") throw new Error(j.errorText || "error");
-          } else {
-            const d = j.choices?.[0]?.delta?.content;
-            if (d) append(d);
-          }
+          const d = m === "server" ? (j.type === "text-delta" ? j.delta : undefined) : j.choices?.[0]?.delta?.content;
+          if (m === "server" && j.type === "error") throw new Error(`server:${j.errorText || "error"}`);
+          if (d) { append(d); got += d.length; }
+        }
+        if (!got) throw new Error(`${m}:empty`);
+      };
+      try {
+        const m = await aiMode();
+        try {
+          await ask(m);
+        } catch (e) {
+          // server AI out of quota or failing: answer from the phone's free model instead
+          if (m !== "server" || ac.signal.aborted) throw e;
+          setStatus("submitted");
+          await ask("free");
         }
         setStatus("ready");
       } catch (e) {
         if (ac.signal.aborted) return setStatus("ready");
-        setError(String(e instanceof Error ? e.message : e));
+        setError(!navigator.onLine ? "offline" : /FREE_LIMIT|402|429|rate|quota|busy/i.test(String(e)) ? "busy" : "failed");
         setStatus("error");
         setMessages((cur) => cur.filter((x) => !(x.id === bot.id && !x.text)));
       }

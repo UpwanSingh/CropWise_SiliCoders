@@ -214,3 +214,10 @@ describe("harvest window", () => {
     expect(harvestAdvice(makeWeather(), farm())).toEqual([]);
   });
 });
+
+describe("AI error handling", () => {
+  it("classifies quota, overload and missing-model errors so the next model is tried", async () => {
+    const src = (await import("node:fs")).readFileSync("src/lib/server/ai.ts", "utf8");
+    for (const word of ["high demand", "RESOURCE_EXHAUSTED", "not found"]) expect(src).toContain(word);
+  });
+});

@@ -2,7 +2,7 @@ import { generateText, Output } from "ai";
 import { z } from "zod";
 import { problemsFor } from "@/lib/diseases";
 import { BANNED, isBanned } from "@/lib/pesticides";
-import { LANG_FULL, visionModel } from "@/lib/server/ai";
+import { AIBusyError, hasServerAI, LANG_FULL, runAI } from "@/lib/server/ai";
 
 export const maxDuration = 120;
 
@@ -32,13 +32,12 @@ export async function POST(req: Request) {
   if (!image || !image.startsWith("data:image/")) return Response.json({ error: "image required" }, { status: 400 });
   if (image.length > 3_500_000) return Response.json({ error: "image too large" }, { status: 413 });
 
-  const model = await visionModel();
-  if (!model) return Response.json({ error: "vision_unavailable" }, { status: 503 });
+  if (!(await hasServerAI())) return Response.json({ error: "vision_unavailable" }, { status: 503 });
 
   const known = cropId ? problemsFor(cropId).map((p) => `${p.id}: ${p.name}`).join("\n") : "";
   try {
-    const { output } = await generateText({
-      model,
+    const { output } = await runAI("vision", (model) => generateText({
+      model, maxRetries: 0, abortSignal: AbortSignal.timeout(40000),
       output: Output.object({ schema }),
       instructions: `You are an expert plant pathologist and entomologist helping Indian smallholder farmers.
 Look carefully at the photo and diagnose crop health. Be honest about uncertainty: confidence below 0.6 means you are unsure.
@@ -52,12 +51,12 @@ ${known ? `Known problems for this crop (use the id in kbId when it matches):\n$
           { type: "file", mediaType: "image", data: image.split(",")[1] },
         ],
       }],
-    });
+    }));
     // hard guardrail: strip any banned chemical the model might still suggest
     const safe = { ...output, chemical: output.chemical.filter((c) => isBanned(c.product).length === 0) };
     return Response.json(safe);
   } catch (e) {
-    const busy = /429|quota|RESOURCE_EXHAUSTED/i.test(String(e));
+    const busy = e instanceof AIBusyError || /429|quota|RESOURCE_EXHAUSTED/i.test(String(e));
     return Response.json({ error: busy ? "busy" : "diagnosis_failed", detail: String(e).slice(0, 200) }, { status: busy ? 429 : 502 });
   }
 }

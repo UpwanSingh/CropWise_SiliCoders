@@ -133,9 +133,11 @@ export default function Ask() {
         {status === "submitted" && messages[messages.length - 1]?.text === "" && <div className="w-24 animate-pulse rounded-2xl bg-card px-4 py-3 text-ink-3">• • •</div>}
         {error && (
           <div className="rounded-xl bg-warn-soft p-3 text-warn">
-            {/FREE_LIMIT|402|429|rate|quota/i.test(String(error))
-              ? t("The free AI is busy. Please wait 45 seconds and ask again.")
-              : t("Could not get an answer. Check your internet and try again, or call 1800-180-1551.")}
+            {error === "offline"
+              ? t("You are offline. Connect to the internet to ask, or call 1800-180-1551.")
+              : error === "busy"
+                ? t("The free AI is busy. Please wait 45 seconds and ask again.")
+                : t("Could not get an answer right now. Please try again, or call 1800-180-1551.")}
           </div>
         )}
         <div ref={bottom} />
